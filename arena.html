@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cronómetro Reloj de Arena</title>
+<style>
+body {
+  background: #0b0f1a;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  text-align: center;
+}
+
+.hourglass {
+  width: 120px;
+  height: 220px;
+  border: 4px solid #d4af37;
+  border-radius: 10px;
+  position: relative;
+  margin: 20px auto;
+  overflow: hidden;
+}
+
+.top, .bottom {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+  left: 0;
+}
+
+.top {
+  top: 0;
+}
+
+.bottom {
+  bottom: 0;
+}
+
+.sand-top {
+  background: #f5deb3;
+  width: 100%;
+  height: 100%;
+  transition: height 1s linear;
+}
+
+.sand-bottom {
+  background: #f5deb3;
+  width: 100%;
+  height: 0%;
+  position: absolute;
+  bottom: 0;
+  transition: height 1s linear;
+}
+
+.neck {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 12px;
+  background: #f5deb3;
+  transform: translate(-50%, -50%);
+}
+
+.controls button {
+  margin: 5px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.time {
+  font-size: 1.4rem;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>⏳ Reloj de Arena</h2>
+
+  <div class="hourglass">
+    <div class="top">
+      <div class="sand-top" id="sandTop"></div>
+    </div>
+
+    <div class="neck"></div>
+
+    <div class="bottom">
+      <div class="sand-bottom" id="sandBottom"></div>
+    </div>
+  </div>
+
+  <div class="time" id="timeDisplay">01:00</div>
+
+  <div class="controls">
+    <button onclick="start()">Iniciar</button>
+    <button onclick="pause()">Pausar</button>
+    <button onclick="reset()">Reiniciar</button>
+  </div>
+</div>
+
+<script>
+let totalTime = 60; // segundos
+let timeLeft = totalTime;
+let interval = null;
+
+const sandTop = document.getElementById("sandTop");
+const sandBottom = document.getElementById("sandBottom");
+const timeDisplay = document.getElementById("timeDisplay");
+
+function updateDisplay() {
+  const min = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const sec = String(timeLeft % 60).padStart(2, '0');
+  timeDisplay.textContent = `${min}:${sec}`;
+
+  const percent = (timeLeft / totalTime) * 100;
+  sandTop.style.height = percent + "%";
+  sandBottom.style.height = (100 - percent) + "%";
+}
+
+function start() {
+  if (interval) return;
+
+  interval = setInterval(() => {
+    if (timeLeft <= 0) {
+      clearInterval(interval);
+      interval = null;
+      return;
+    }
+    timeLeft--;
+    updateDisplay();
+  }, 1000);
+}
+
+function pause() {
+  clearInterval(interval);
+  interval = null;
+}
+
+function reset() {
+  pause();
+  timeLeft = totalTime;
+  updateDisplay();
+}
+
+updateDisplay();
+</script>
+</body>
+</html>
